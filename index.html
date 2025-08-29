@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>IT Rush: Desi Runner</title>
+  <meta name="theme-color" content="#2563EB">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin:0; padding:0; height:100%; background:#0f172a; color:#e2e8f0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    #game { display:block; margin:0 auto; background: linear-gradient(180deg, #0b1220 0%, #111827 100%); touch-action:none; }
+    .hud { position:fixed; top:8px; left:8px; right:8px; display:flex; justify-content:space-between; pointer-events:none; font-weight:600; }
+    .badge { background:#111827; border:1px solid #334155; padding:6px 10px; border-radius:10px; color:#e2e8f0; box-shadow:0 2px 6px rgba(0,0,0,0.3); }
+    .center { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; }
+    .panel { width:min(560px, 92vw); background:#0b1220; border:1px solid #334155; border-radius:16px; padding:18px; box-shadow:0 12px 24px rgba(0,0,0,0.4); }
+    .title { font-size:24px; font-weight:800; margin:0 0 8px 0; }
+    .subtitle { color:#93c5fd; margin:4px 0 12px 0; }
+    .btnrow { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+    button { background:#2563EB; border:none; border-radius:12px; padding:12px 16px; color:white; font-weight:700; cursor:pointer; }
+    button.sec { background:#1f2937; color:#e5e7eb; border:1px solid #374151; }
+    input { width:100%;padding:10px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#e5e7eb; }
+    .hint { font-size:12px; color:#94a3b8; margin-top:8px; }
+    .toast { position:fixed; left:50%; transform:translateX(-50%); bottom:20px; background:#111827; border:1px solid #334155; border-radius:999px; padding:8px 14px; opacity:0; transition:opacity .3s; }
+    .toast.show { opacity:1; }
+  </style>
+</head>
+<body>
+  <canvas id="game" width="420" height="720" aria-label="IT Rush Game Canvas"></canvas>
+
+  <div class="hud">
+    <div class="badge" id="score">0</div>
+    <div class="badge" id="status">Ready</div>
+  </div>
+
+  <!-- Start Overlay -->
+  <div class="center" id="startOverlay" role="dialog" aria-modal="true">
+    <div class="panel">
+      <img src="logo.png" alt="IT Rush Logo" style="width:100%;max-width:520px;border-radius:12px;display:block;margin:0 auto 10px auto;">
+      <h1 class="title">IT Rush: Desi Runner</h1>
+      <p class="subtitle">Survive Zscaler issues, Teams calls, escalations, EMIs, and rent 😅</p>
+      <div style="margin-bottom:8px;">
+        <label for="nameInput" style="font-weight:700;display:block;margin:6px 0;">Your Name</label>
+        <input id="nameInput" aria-label="Name" placeholder="e.g., Mrunal">
+      </div>
+      <div class="btnrow" style="margin-top:14px;">
+        <button id="startBtn">Start</button>
+        <button id="howBtn" class="sec">How to Play</button>
+        <button id="boardBtn" class="sec">Leaderboard</button>
+      </div>
+      <div class="hint">Swipe left/right to change lanes, up to jump, down to slide. On desktop, use arrow keys.</div>
+    </div>
+  </div>
+
+  <!-- How Overlay -->
+  <div class="center" id="howOverlay" style="display:none;">
+    <div class="panel">
+      <h2 class="title">How to Play</h2>
+      <ul style="line-height:1.6">
+        <li>Auto-runner with 3 lanes. Dodge obstacles, collect power-ups.</li>
+        <li>Obstacles: Zscaler disconnects, Teams windows, appraisal forms, escalations, rent/EMI boards.</li>
+        <li>Power-ups: Cutting chai (boost), WFH pass (invincible), Headphones (mute meetings), Salary credit (bonus).</li>
+        <li>Controls: Swipe or Arrow Keys (← → ↑ ↓). Tap Restart after game over.</li>
+      </ul>
+      <div class="btnrow">
+        <button id="backBtn">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over / Restart Overlay -->
+  <div class="center" id="overOverlay" style="display:none;">
+    <div class="panel">
+      <h2 class="title">Game Over</h2>
+      <p id="overMsg" class="subtitle">Better luck next sprint!</p>
+      <div class="btnrow">
+        <button id="restartBtn">Restart</button>
+        <button id="overBoardBtn" class="sec">Leaderboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaderboard Overlay -->
+  <div class="center" id="boardOverlay" style="display:none;">
+    <div class="panel">
+      <h2 class="title">Leaderboard (Local)</h2>
+      <div id="boardList" style="font-family: ui-monospace, Menlo, Consolas, monospace; line-height:1.6; white-space:pre;"></div>
+      <div class="btnrow">
+        <button id="shareBtn" class="sec">Copy Link</button>
+        <button id="closeBoardBtn">Close</button>
+      </div>
+      <div class="hint">Leaderboard is stored on your device. Deploy and share the link.</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" aria-live="polite">Ready</div>
+
+  <script src="main.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+    }
+  </script>
+</body>
+</html>
